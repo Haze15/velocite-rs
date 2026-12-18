@@ -1,0 +1,3 @@
+Anonymous Pro Bold - Copyright (c) 2009, Mark Simonson (http://www.ms-studio.com)
+Distribue sous licence SIL Open Font License 1.1 : https://openfontlicense.org
+Fichier repris des ressources d'exemple de raylib (https://github.com/raysan5/raylib).

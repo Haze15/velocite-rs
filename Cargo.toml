@@ -1,0 +1,16 @@
+[package]
+name = "velocite"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+bevy = "0.16.1"
+
+# Compile Bevy en mode optimisé même en debug : sinon le jeu rame.
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+lto = "thin"
+codegen-units = 4

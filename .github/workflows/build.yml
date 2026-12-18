@@ -1,0 +1,76 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            name: linux
+            bin: velocite
+          - os: windows-latest
+            name: windows
+            bin: velocite.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Dépendances Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
+      - name: Tests (physique et carte)
+        run: cargo test --release
+      - name: Compilation
+        run: cargo build --release
+      - name: Paquet
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp target/release/${{ matrix.bin }} dist/
+          cp assets/fonts/LICENSE-*.txt dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: velocite-${{ matrix.name }}
+          path: dist/
+      - name: Release « dev »
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist && 7z a ../velocite-${{ matrix.name }}.zip . > /dev/null && cd ..
+          gh release view dev >/dev/null 2>&1 || gh release create dev --prerelease --title "Version de dev" --notes "Build automatique de main." || true
+          gh release upload dev velocite-${{ matrix.name }}.zip --clobber
+
+  # Lance le jeu sur un écran virtuel et enregistre des captures (branche ci-shots)
+  captures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Dépendances
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev xvfb mesa-vulkan-drivers libvulkan1
+      - name: Captures
+        run: |
+          cargo build --release
+          mkdir -p shots
+          VELOCITE_SHOT=$PWD/shots WGPU_BACKEND=vulkan timeout 300 xvfb-run -s "-screen 0 1280x720x24" target/release/velocite || true
+          ls -la shots
+      - name: Publier sur ci-shots
+        run: |
+          cd shots
+          git init -q -b ci-shots
+          git -c user.name=ci -c user.email=ci@local add -A
+          git -c user.name=ci -c user.email=ci@local commit -qm "captures ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-shots
