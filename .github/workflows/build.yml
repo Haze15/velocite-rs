@@ -37,6 +37,7 @@ jobs:
         run: |
           mkdir -p dist
           cp target/release/${{ matrix.bin }} dist/
+          mkdir -p dist/assets && cp -r assets/maps dist/assets/
           cp assets/fonts/LICENSE-*.txt dist/
       - uses: actions/upload-artifact@v4
         with:
@@ -65,7 +66,7 @@ jobs:
         run: |
           cargo build --release
           mkdir -p shots
-          VELOCITE_SHOT=$PWD/shots WGPU_BACKEND=vulkan timeout 300 xvfb-run -s "-screen 0 1280x720x24" target/release/velocite || true
+          for m in canyon volcano city docks; do BEVY_ASSET_ROOT=$PWD VELOCITE_MAP=$m VELOCITE_SHOT=$PWD/shots WGPU_BACKEND=vulkan timeout 300 xvfb-run -a -s "-screen 0 1280x720x24" target/release/velocite || true; done
           ls -la shots
       - name: Publier sur ci-shots
         run: |

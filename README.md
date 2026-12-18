@@ -2,7 +2,15 @@
 
 Portage de Vélocité (jeu web three.js) en Rust avec [Bevy](https://bevyengine.org) 0.16.
 
-État : socle jouable. Menu principal, paramètres, pause, carte Canyon, mouvement (marche, course, saut, glissade, montée de marches), tir sur cibles, HUD.
+État : portage en cours (voir la feuille de route).
+
+Fait : menu, paramètres, pause, choix de carte, 19 cartes du jeu HTML (décor et collisions exportés), mouvement complet (course, glissade, bhop, lurch, wall-jump, escalade, mantle, superglide, rampes, terrain, trampolines, nage), robots d'entraînement, tir, HUD et fil d'actions.
+
+À venir : armes et couteaux (modèles, recul, sons), tyroliennes, véhicules, modes de jeu (dont Nextbot), skins, boutique, en ligne, comptes, Android/iPhone.
+
+## Cartes
+
+Les cartes viennent du jeu HTML : `python3 tools/export_maps.py ../velocite assets/maps` les reconstruit (Playwright + three.js GLTFExporter).
 
 ## Jouer
 

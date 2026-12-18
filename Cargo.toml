@@ -6,6 +6,8 @@ publish = false
 
 [dependencies]
 bevy = "0.16.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 
 # Compile Bevy en mode optimisé même en debug : sinon le jeu rame.
 [profile.dev.package."*"]
